@@ -1,0 +1,55 @@
+name: Check and Build project
+
+on:
+    push:
+        branches: ["main"]
+    pull_request:
+        branches: ["main"]
+
+jobs:
+    check-and-build:
+        name: Check and Build project
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v7
+
+            - name: Check flake inputs
+              uses: DeterminateSystems/flake-checker-action@main
+              with:
+                  fail-mode: true
+                  ignore-missing-flake-lock: false
+                  check-outdated: false
+                  send-statistics: false
+
+            - name: Install Nix
+              uses: DeterminateSystems/determinate-nix-action@v3
+              with:
+                  extra-conf: accept-flake-config = true
+
+            - name: Setup Nix Cache
+              uses: Mic92/hestia@v3
+              with:
+                  upstream-cache-filter: true
+                  upstream-cache-key-names: "cache.nixos.org-1 ags.cachix.org-1"
+
+            - name: Check formatting (alejandra)
+              run: nix develop --command alejandra --check .
+
+            - name: Check anti-patterns (statix)
+              run: nix develop --command statix check .
+
+            - name: Check unused code (deadnix)
+              run: nix develop --command deadnix --fail .
+
+            - name: Check flake
+              run: nix flake check --no-build
+
+            - name: Install dependencies
+              run: nix develop .#init --command true
+
+            - name: Lint code
+              run: nix develop --command npm run lint
+
+            - name: Build project
+              run: nix develop --command ags bundle ./ astria-shell

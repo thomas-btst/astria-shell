@@ -2,7 +2,7 @@
   pkgs,
   wrappedAgs,
 }: let
-  shellPkgs = [wrappedAgs pkgs.alejandra pkgs.statix pkgs.deadnix];
+  shellPkgs = [wrappedAgs pkgs.nodejs pkgs.alejandra pkgs.statix pkgs.deadnix];
 in {
   default = pkgs.mkShell {
     nativeBuildInputs = shellPkgs;
@@ -17,17 +17,17 @@ in {
   };
 
   init = pkgs.mkShell {
-    buildInputs = shellPkgs;
+    nativeBuildInputs = shellPkgs;
 
     shellHook = ''
+      ${pkgs.nodejs}/bin/npm ci
+
       ags types -d ./
 
-      ${pkgs.nodejs}/bin/npm install
+      AGS_SHARE="${wrappedAgs}/share/ags/js"
 
-      SOURCE="$HOME/.local/share/ags"
-
-      if [ -d "$SOURCE" ]; then
-        ln -sfn "$SOURCE" ./node_modules/ags
+      if [ -d "$AGS_SHARE" ]; then
+        ln -sfn "$AGS_SHARE" ./node_modules/ags
       fi
     '';
   };

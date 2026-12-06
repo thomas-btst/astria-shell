@@ -11,7 +11,7 @@ with lib; let
 in {
   options.programs.astria-shell = {
     enable = lib.mkEnableOption "Astria Shell";
-    finalPackage = options.programs.ags.finalPackage;
+    inherit (options.programs.ags) finalPackage;
   };
 
   config = mkIf cfg.enable {
