@@ -6,17 +6,17 @@ import "path"
 
 export default defineConfig(
     globalIgnores(["@girs/**"]),
+    js.configs.recommended,
     {
+        files: ["**/*.{ts,tsx}"],
+        extends: [tseslint.configs.strictTypeChecked],
         languageOptions: {
             parserOptions: {
                 project: ["./tsconfig.json"],
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
                 tsconfigRootDir: import.meta.dirname,
             },
         },
     },
-    js.configs.recommended,
-    ...tseslint.configs.strictTypeChecked,
     prettierRecommended,
     {
         files: ["**/*.{ts,tsx}"],
